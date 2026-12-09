@@ -8,7 +8,7 @@ import { ServiceStatus } from '../enums';
 export const healthContract = {
   path: '/health',
   responseSchema: z.object({
-    status: z.nativeEnum(ServiceStatus),
+    status: z.enum([ServiceStatus.Ok, ServiceStatus.Degraded]),
     uptimeMs: z.number().int().nonnegative(),
     timestamp: z.string().datetime(),
     service: z.literal('server'),

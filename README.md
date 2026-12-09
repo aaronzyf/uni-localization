@@ -1,0 +1,31 @@
+# uni-localization
+
+面向开发者的多语言文案管理平台，提供项目、语言、分类、译文版本、审校和语言包发布能力。
+
+## 目录
+
+- `code/uni-localization/`：Yarn workspace，包含 Web、Server 和 shared 包。
+- `docs/`：需求、实施清单、架构记录和工作日志。
+- `assets/`：项目素材。
+
+## 开发
+
+在 `code/uni-localization/` 下执行：
+
+```bash
+yarn install
+yarn verify
+yarn dev:server
+yarn dev:web
+```
+
+`yarn verify` 是本地和 CI 共用的验证入口，当前包含严格类型检查和生产构建。脚本用途见 [`code/uni-localization/SCRIPTS.md`](code/uni-localization/SCRIPTS.md)。
+
+## 需求和进度
+
+- [产品需求文档](docs/uni-localization-新产品开发需求文档.md)
+- [实施任务清单](docs/implementation-checklist.md)
+- [项目说明](docs/project-overview.md)
+- [工作日志](docs/work-log.md)
+
+Design System 按用户要求跳过，不作为业务 UI 的前置门禁。

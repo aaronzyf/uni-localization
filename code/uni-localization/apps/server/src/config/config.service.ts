@@ -12,6 +12,8 @@ export class ConfigService {
       NODE_ENV: provider.get('NODE_ENV'),
       PORT: provider.get('PORT'),
       DATABASE_URL: provider.get('DATABASE_URL'),
+      JWT_SECRET: provider.get('JWT_SECRET'),
+      CORS_ORIGINS: provider.get('CORS_ORIGINS'),
     });
   }
 
@@ -25,5 +27,15 @@ export class ConfigService {
 
   public get databaseUrl(): Env['DATABASE_URL'] {
     return this.env.DATABASE_URL;
+  }
+
+  /** 返回 JWT 签名密钥；生产环境必须通过密钥管理系统注入。 */
+  public get jwtSecret(): Env['JWT_SECRET'] {
+    return this.env.JWT_SECRET;
+  }
+
+  /** 返回逗号分隔的 CORS 白名单。 */
+  public get corsOrigins(): readonly string[] {
+    return this.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter((origin) => origin.length > 0);
   }
 }

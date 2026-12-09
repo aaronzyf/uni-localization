@@ -11,6 +11,7 @@
   "requirements": {
     "product": "docs/uni-localization-新产品开发需求文档.md",
     "framework": "docs/requirements.md"
+    ,"implementationPlan": "docs/implementation-checklist.md"
   },
   "technology": {
     "packageManager": "yarn@3.6.4",
@@ -43,14 +44,16 @@
     "completed": [
       "Yarn workspace and strict TypeScript configuration",
       "Shared contracts with Zod schemas and grouped exports",
-      "Layered NestJS backend with a /health endpoint only",
+      "Layered NestJS backend with health, authentication, project, environment, category and language APIs",
       "Vite React frontend with theme modes, provider composition and abstraction layers",
-      "Two Design System example pages pending user confirmation: basics and feedback, data display"
+      "Two Design System example pages exist as framework residue; further Design System work is intentionally skipped per user instruction",
+      "Implementation checklist created from PRD v0.3; M0 and core M2 foundation items verified",
+      "Core Prisma schema, UUID identifiers, auth token flow and member-scoped project APIs implemented"
     ],
     "notImplemented": [
-      "Projects, languages and translation entries",
-      "CORS and authentication middleware",
-      "Interface-level multilingual switching for the admin UI"
+      "Language dictionary seed data, project member management and translation entries",
+      "Interface-level multilingual switching for the admin UI",
+      "PRD business milestones M2 member management and M3 through M5"
     ]
   },
   "pendingDecisions": [

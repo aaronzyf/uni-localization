@@ -11,12 +11,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "yarn workspace @uni-localization/shared typecheck && yarn workspace @uni-localization/server typecheck && yarn workspace @uni-localization/web typecheck",
+    "typecheck": "yarn workspace @uni-localization/shared build && yarn workspace @uni-localization/shared typecheck && yarn workspace @uni-localization/server typecheck && yarn workspace @uni-localization/web typecheck",
     "build": "yarn workspace @uni-localization/shared build && yarn workspace @uni-localization/server build && yarn workspace @uni-localization/web build",
+    "verify": "yarn typecheck && yarn build",
     "dev:server": "yarn workspace @uni-localization/server dev",
     "dev:web": "yarn workspace @uni-localization/web dev"
   },
   "devDependencies": {
+    "prisma": "7.10.1",
     "typescript": "~5.9.3"
   }
 }

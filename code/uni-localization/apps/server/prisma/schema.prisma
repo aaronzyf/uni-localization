@@ -5,3 +5,271 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum GlobalRole {
+  admin
+}
+
+enum ProjectRole {
+  owner
+  maintainer
+  developer
+  translator
+  reviewer
+  guest
+}
+
+enum TranslationSource {
+  llm
+  human
+  human_review
+}
+
+enum TranslationStatus {
+  draft
+  review
+  active
+  rejected
+}
+
+enum BatchFormat {
+  xliff
+  csv
+}
+
+enum BatchStatus {
+  pending
+  processing
+  done
+  failed
+}
+
+model User {
+  id           String          @id @default(uuid()) @db.Uuid
+  username     String          @unique @db.VarChar(120)
+  passwordHash String?         @db.VarChar(255)
+  ssoSubject   String?         @unique @db.VarChar(255)
+  displayName  String          @db.VarChar(120)
+  email        String?         @unique @db.VarChar(255)
+  globalRole   GlobalRole      @default(admin)
+  isActive     Boolean         @default(true)
+  failedLogins Int             @default(0)
+  lockedUntil  DateTime?
+  tokenVersion Int             @default(0)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  projects     ProjectMember[]
+  auditLogs    AuditLog[]
+  createdVersions TranslationVersion[] @relation("TranslationVersionCreator")
+  reviewedVersions TranslationVersion[] @relation("TranslationVersionReviewer")
+  createdProjects Project[] @relation("ProjectCreator")
+}
+
+model Language {
+  id          String            @id @default(uuid()) @db.Uuid
+  code        String            @unique @db.VarChar(35)
+  name        String            @db.VarChar(120)
+  englishName String            @db.VarChar(120)
+  nativeName  String            @db.VarChar(120)
+  rtl         Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  projects    Project[]         @relation("ProjectSourceLanguage")
+  enabledIn   ProjectLanguage[]
+  versions    TranslationVersion[]
+  glossaryTerms GlossaryTerm[]
+}
+
+model Project {
+  id               String            @id @default(uuid()) @db.Uuid
+  name             String            @db.VarChar(120)
+  slug             String            @unique @db.VarChar(64)
+  description      String            @default("") @db.VarChar(2000)
+  sourceLanguageId String            @db.Uuid
+  reviewRequired   Boolean           @default(true)
+  isDeleted        Boolean           @default(false)
+  createdById      String            @db.Uuid
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  sourceLanguage   Language          @relation("ProjectSourceLanguage", fields: [sourceLanguageId], references: [id])
+  createdBy        User              @relation("ProjectCreator", fields: [createdById], references: [id])
+  members          ProjectMember[]
+  languages        ProjectLanguage[]
+  environments     Environment[]
+  categories       Category[]
+  glossaryTerms    GlossaryTerm[]
+  translationMemory TranslationMemory[]
+  exportVersions   ExportVersion[]
+  batchJobs        BatchJob[]
+  auditLogs        AuditLog[]
+}
+
+model ProjectMember {
+  id        String      @id @default(uuid()) @db.Uuid
+  projectId String      @db.Uuid
+  userId    String      @db.Uuid
+  role      ProjectRole
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Environment {
+  id              String         @id @default(uuid()) @db.Uuid
+  projectId       String         @db.Uuid
+  name            String         @db.VarChar(80)
+  code            String         @db.VarChar(40)
+  currentVersionId String?       @db.Uuid
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  project         Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  currentVersion  ExportVersion? @relation("CurrentEnvironmentVersion", fields: [currentVersionId], references: [id])
+  @@unique([projectId, code])
+}
+
+model ProjectLanguage {
+  projectId  String   @db.Uuid
+  languageId String   @db.Uuid
+  createdAt  DateTime @default(now())
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  language   Language @relation(fields: [languageId], references: [id])
+  @@id([projectId, languageId])
+}
+
+model Category {
+  id          String           @id @default(uuid()) @db.Uuid
+  projectId   String           @db.Uuid
+  name        String           @db.VarChar(120)
+  machineName String           @db.VarChar(120)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  keys        TranslationKey[]
+  @@unique([projectId, machineName])
+}
+
+model TranslationKey {
+  id          String               @id @default(uuid()) @db.Uuid
+  categoryId  String               @db.Uuid
+  key         String               @db.VarChar(255)
+  sourceContent String             @db.Text
+  contextText String               @default("") @db.VarChar(4000)
+  icuEnabled  Boolean              @default(false)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  category    Category             @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  screenshots KeyScreenshot[]
+  versions    TranslationVersion[]
+  current     CurrentTranslation[]
+  @@unique([categoryId, key])
+}
+
+model KeyScreenshot {
+  id              String         @id @default(uuid()) @db.Uuid
+  translationKeyId String         @db.Uuid
+  uri             String         @db.VarChar(2000)
+  sortOrder       Int            @default(0)
+  createdAt       DateTime       @default(now())
+  translationKey  TranslationKey @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+}
+
+model TranslationVersion {
+  id              String            @id @default(uuid()) @db.Uuid
+  translationKeyId String            @db.Uuid
+  languageId      String            @db.Uuid
+  version         Int
+  source          TranslationSource
+  status          TranslationStatus
+  content         String            @db.Text
+  createdById     String            @db.Uuid
+  reviewedById    String?           @db.Uuid
+  rejectReason    String?           @db.VarChar(2000)
+  createdAt       DateTime          @default(now())
+  translationKey  TranslationKey    @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+  language        Language          @relation(fields: [languageId], references: [id])
+  createdBy       User              @relation("TranslationVersionCreator", fields: [createdById], references: [id])
+  reviewedBy      User?             @relation("TranslationVersionReviewer", fields: [reviewedById], references: [id])
+  current         CurrentTranslation?
+  @@unique([translationKeyId, languageId, version])
+  @@index([translationKeyId, languageId, status])
+}
+
+model CurrentTranslation {
+  translationKeyId String             @db.Uuid
+  languageId       String             @db.Uuid
+  versionId        String             @unique @db.Uuid
+  translationKey   TranslationKey     @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+  version          TranslationVersion @relation(fields: [versionId], references: [id])
+  @@id([translationKeyId, languageId])
+}
+
+model GlossaryTerm {
+  id         String   @id @default(uuid()) @db.Uuid
+  projectId  String   @db.Uuid
+  languageId String   @db.Uuid
+  sourceTerm String   @db.VarChar(255)
+  targetTerm String   @db.VarChar(255)
+  note       String   @default("") @db.VarChar(1000)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  language   Language @relation(fields: [languageId], references: [id])
+  @@unique([projectId, languageId, sourceTerm])
+}
+
+model TranslationMemory {
+  id               String   @id @default(uuid()) @db.Uuid
+  projectId        String   @db.Uuid
+  sourceLanguageId String   @db.Uuid
+  targetLanguageId String   @db.Uuid
+  sourceText       String   @db.Text
+  targetText       String   @db.Text
+  source           TranslationSource
+  createdAt        DateTime @default(now())
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId, sourceLanguageId, targetLanguageId])
+}
+
+model ExportVersion {
+  id          String         @id @default(uuid()) @db.Uuid
+  projectId   String         @db.Uuid
+  createdById  String         @db.Uuid
+  status      BatchStatus
+  snapshotUri String?        @db.VarChar(2000)
+  createdAt   DateTime       @default(now())
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environments Environment[] @relation("CurrentEnvironmentVersion")
+  @@index([projectId, createdAt])
+}
+
+model BatchJob {
+  id          String      @id @default(uuid()) @db.Uuid
+  projectId   String      @db.Uuid
+  type        String      @db.VarChar(30)
+  format      BatchFormat
+  status      BatchStatus
+  fileUri     String?     @db.VarChar(2000)
+  resultUri   String?     @db.VarChar(2000)
+  errorDetail String?     @db.VarChar(4000)
+  createdById String      @db.Uuid
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId, status])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String   @db.Uuid
+  projectId String?  @db.Uuid
+  action    String   @db.VarChar(120)
+  target    String   @db.VarChar(255)
+  metadata  Json?
+  createdAt DateTime @default(now())
+  actor     User     @relation(fields: [actorId], references: [id])
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  @@index([actorId, createdAt])
+  @@index([projectId, createdAt])
+}

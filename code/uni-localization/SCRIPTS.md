@@ -8,6 +8,7 @@
 | --- | --- |
 | `yarn typecheck` | 依次对 shared、server、web 运行 TypeScript 类型检查，不产出文件。 |
 | `yarn build` | 依次构建 shared、server、web；shared 先产出可被另外两端消费的类型与代码。 |
+| `yarn verify` | 运行统一验证入口：严格类型检查与生产构建。 |
 | `yarn dev:server` | 以 watch 模式启动 NestJS 后端，默认监听 `http://localhost:3000/health`。 |
 | `yarn dev:web` | 启动 Vite 开发服务器，默认监听 `http://localhost:5173`。 |
 

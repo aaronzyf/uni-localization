@@ -1,5 +1,3 @@
-# uni-localization
-
 面向开发者的多语言数据管理平台。开发者可以在统一界面中维护项目、语言与翻译条目。当前仓库只包含基础框架，尚未包含业务功能。
 
 ## 文档索引
@@ -8,6 +6,7 @@
 - 工程框架需求与待确认事项：[requirements.md](requirements.md)
 - 脚本用途说明：[SCRIPTS.md](../code/uni-localization/SCRIPTS.md)
 - 面向 AI 的结构化上下文：[project-context.json](ai/project-context.json)
+- 实施任务清单：[implementation-checklist.md](implementation-checklist.md)
 - 工作日志：[work-log.md](work-log.md)
 
 ## 技术栈
@@ -56,6 +55,7 @@ yarn dev:web
 
 ## 当前状态
 
-- 已完成：workspace、严格类型配置、共享契约、后端分层骨架、两个前端 Design System 示例页与明暗主题。
-- 待确认：Design System 示例页确认后再设计完整界面；数据库类型、CORS/鉴权等中间件尚未接入。
-- 尚未实现：项目/语言/翻译条目等业务功能。
+- 已完成：workspace、严格类型配置、共享契约、后端分层骨架、认证基础、项目/环境/分类/语言基础 API、数据库核心模型和两个前端示例页。
+- 已跳过：按用户要求，本轮不再推进 Design System 步骤。
+- 已跳过：按用户要求，本轮不再推进 Design System 步骤。
+- 待实现：语言字典初始化、成员管理、翻译 Key/译文、审校、批量交换、版本发布和 Webhook。

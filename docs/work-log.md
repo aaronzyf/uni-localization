@@ -11,3 +11,13 @@
 - Verified both examples in light and dark themes at 1440 and 1024 widths with real screenshots; no overflow or misalignment found.
 - Added a Vite-generated business component index so adding a component no longer requires editing a handwritten registry.
 - Moved the authored product requirements document (v0.3 PRD) from the session workspace into the project docs directory and linked it from the documentation index.
+- Created `docs/implementation-checklist.md` from `docs/uni-localization-新产品开发需求文档.md`, with M0 marked complete, Design System explicitly skipped per user instruction, and M2-M5 decomposed into executable tasks.
+- Verified the current workspace with `yarn typecheck` and `yarn build`; both completed successfully. The build reports environment warnings for the installed Node/Vite version and bundle size, but no build failure.
+- Updated the local development, frontend, backend, testing, and deployment skills from the latest `aaronzyf/development-standards` repository revision.
+- Started M2.1: replaced TypeScript enums with `as const` value sets, added shared project contracts, added the core Prisma domain schema with UUID identifiers and audit relationships, and added the single `yarn verify` entry point.
+- Validated the Prisma schema and generated Prisma Client with the installed Node 26 runtime; the project default Node 22.9 runtime cannot run Prisma 7.10.1 because of its minimum Node 22.12 requirement and an ESM compatibility error.
+- Implemented the first M2 project APIs: authenticated project creation, member-scoped paginated listing, resource-level reads, and transactional creation of `dev`/`test`/`prod` environments.
+- Added a global API exception filter with stable error codes/request IDs and schema validation for token payloads at the authentication boundary.
+- Extended M2 project management with owner/maintainer protected project edits and soft deletion, plus resource-authorized environment CRUD.
+- Added project category CRUD with server-side role checks, pagination, shared machine-name validation, unique-conflict mapping, and non-empty deletion protection.
+- Added language dictionary APIs, project language enable/disable with source-language protection, and independent per-language progress aggregation.

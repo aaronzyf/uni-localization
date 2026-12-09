@@ -18,6 +18,11 @@ export class PrismaDatabaseService implements DatabasePort {
     return this.isConnected;
   }
 
+  /** 提供基础设施层内部使用的 Prisma 客户端，业务层只能通过 repository 端口访问数据。 */
+  public get prisma(): PrismaClient {
+    return this.client;
+  }
+
   /** 按需检查连接，启动阶段不主动访问数据库。 */
   public async checkConnection(): Promise<boolean> {
     await this.client.$connect();
