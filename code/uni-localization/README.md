@@ -12,6 +12,8 @@
 
 ## 目录结构
 
+本 workspace 位于仓库的 `code/uni-localization/`；项目级文档在仓库根目录 `docs/`，素材目录为 `assets/`。
+
 ```text
 apps/
   server/   后端服务（配置层 / 基础设施层 / 服务层 / 控制器层）
