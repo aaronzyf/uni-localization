@@ -15,7 +15,8 @@
     "build": "yarn workspace @uni-localization/shared build && yarn workspace @uni-localization/server build && yarn workspace @uni-localization/web build",
     "verify": "yarn typecheck && yarn build",
     "dev:server": "yarn workspace @uni-localization/server dev",
-    "dev:web": "yarn workspace @uni-localization/web dev"
+    "dev:web": "yarn workspace @uni-localization/web dev",
+    "db:seed": "yarn workspace @uni-localization/server prisma:seed"
   },
   "devDependencies": {
     "prisma": "7.10.1",

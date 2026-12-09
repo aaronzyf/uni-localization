@@ -6,7 +6,8 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prisma:generate": "node ../../node_modules/prisma/build/index.js generate --schema prisma/schema.prisma"
+    "prisma:generate": "node ../../node_modules/prisma/build/index.js generate --schema prisma/schema.prisma",
+    "prisma:seed": "node prisma/seed/languages.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

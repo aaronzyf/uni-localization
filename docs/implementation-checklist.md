@@ -50,7 +50,7 @@
 - [x] 为认证、项目、语言、分类、成员、环境等已实现请求定义 Zod schema 和内部命令类型。
 - [x] 在 Prisma 中建立 User、Project、Environment、Language、ProjectLanguage、ProjectMember、Category、AuditLog 等核心模型。
 - [x] 补齐唯一约束、状态字段、软删除字段、审计字段和关联删除策略。
-- [ ] 编写语言字典初始化脚本，语言 ID 不依赖导入顺序。
+- [x] 编写语言字典初始化脚本，语言 ID 不依赖导入顺序。
 - [x] 执行 Prisma schema 校验并完成 Prisma Client 生成验证（当前 Node 22.9 直接运行 Prisma CLI 存在 ESM/引擎兼容问题，已记录并改用 Node 26 运行生成命令）。
 
 ### M2.2 认证与账号

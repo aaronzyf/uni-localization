@@ -11,6 +11,7 @@
 | `yarn verify` | 运行统一验证入口：严格类型检查与生产构建。 |
 | `yarn dev:server` | 以 watch 模式启动 NestJS 后端，默认监听 `http://localhost:3000/health`。 |
 | `yarn dev:web` | 启动 Vite 开发服务器，默认监听 `http://localhost:5173`。 |
+| `yarn db:seed` | 幂等导入语言字典；按稳定语言码 upsert，语言 UUID 由数据库生成。 |
 
 ## 共享契约包 `@uni-localization/shared`
 
@@ -27,6 +28,7 @@
 | `yarn workspace @uni-localization/server build` | 通过 Nest CLI 编译后端到 `dist/`。 |
 | `yarn workspace @uni-localization/server typecheck` | 只做类型检查，不产出文件。 |
 | `yarn workspace @uni-localization/server prisma:generate` | 按需拉取 Prisma 7 CLI 并生成 Prisma Client；CLI 不列入项目依赖。 |
+| `yarn workspace @uni-localization/server prisma:seed` | 执行语言字典 seed；也可由 Prisma migration seed 配置自动调用。 |
 
 ## 前端 `@uni-localization/web`
 
