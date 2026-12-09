@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Contracts, Types } from '@uni-localization/shared';
-import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
+import { AuthGuard, type AuthenticatedRequest } from '../../auth/auth.guard';
 import { ProjectService } from './project.service';
-import { assertInvariant } from '../../http/errors';
+import { assertInvariant } from '../../../http/errors';
 
 /** 项目资源接口；每个方法都通过认证 guard 和 service 资源授权。 */
 @Controller('api/projects')

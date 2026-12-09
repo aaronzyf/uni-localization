@@ -25,6 +25,7 @@
 - [x] 启用严格 TypeScript 配置，前后端统一使用 TypeScript。
 - [x] 建立共享类型与 Zod 契约包，前后端通过 `packages/shared` 共享类型。
 - [x] 建立后端分层骨架：配置层、基础设施层、模块层、控制器层。
+- [x] 按 Nest feature module 调整项目领域目录：`projects/` 聚合资源模块，`project/`、`category/`、`language/` 各自维护 module、controller 和 service。
 - [x] 建立统一错误目录、业务错误/程序缺陷分流和稳定错误码响应；客户端只根据错误码解析文案。
 - [x] 为数据库、HTTP、存储等可替换能力建立接口边界。
 - [x] 建立前端 HTTP、存储、i18n、Provider 聚合和异步请求 Hook 的基础抽象。

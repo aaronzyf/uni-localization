@@ -23,6 +23,8 @@ yarn dev:web
 
 后端 API 错误只返回稳定错误码和类型化参数；客户端根据错误码从自己的语言包解析文案。预期业务错误返回 4xx，程序缺陷返回通用 500 响应和 request ID，内部原因只写结构化服务端日志。
 
+NestJS 后端按领域聚合和资源模块组织代码。项目领域位于 `apps/server/src/modules/projects/`，其中 `project/`、`category/`、`language/` 各自包含 module、controller 和 service。
+
 ## 需求和进度
 
 - [产品需求文档](docs/uni-localization-新产品开发需求文档.md)

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Contracts, Enums } from '@uni-localization/shared';
-import { PrismaDatabaseService } from '../../infrastructure/database/prisma-database.service';
-import type { AuthPrincipal } from '../auth/auth.types';
-import { BusinessError } from '../../http/errors';
+import { PrismaDatabaseService } from '../../../infrastructure/database/prisma-database.service';
+import type { AuthPrincipal } from '../../auth/auth.types';
+import { BusinessError } from '../../../http/errors';
 
 /** 语言服务负责语言字典、项目启用关系和独立进度统计。 */
 @Injectable()

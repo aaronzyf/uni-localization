@@ -35,6 +35,8 @@ packages/
   shared/   前后端共享类型、枚举、契约与 schema
 ```
 
+NestJS 后端的项目领域按资源拆分：`apps/server/src/modules/projects/` 只负责聚合 `project/`、`category/`、`language/` 三个 feature module；每个资源目录包含自己的 module、controller 和 service。新增模块、provider 或资源使用项目本地 Nest CLI generator 创建。
+
 ## 本地开发
 
 在 `code/uni-localization/` 下执行：

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Contracts, Enums, Types } from '@uni-localization/shared';
-import { PrismaDatabaseService } from '../../infrastructure/database/prisma-database.service';
-import type { AuthPrincipal } from '../auth/auth.types';
-import { BusinessError } from '../../http/errors';
+import { PrismaDatabaseService } from '../../../infrastructure/database/prisma-database.service';
+import type { AuthPrincipal } from '../../auth/auth.types';
+import { BusinessError } from '../../../http/errors';
 
 const DEFAULT_ENVIRONMENTS = [
   { name: '开发', code: 'dev' },

@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Contracts, Types } from '@uni-localization/shared';
-import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
+import { AuthGuard, type AuthenticatedRequest } from '../../auth/auth.guard';
 import { CategoryService } from './category.service';
-import { assertInvariant } from '../../http/errors';
+import { assertInvariant } from '../../../http/errors';
 
 /** 分类接口；所有操作均在服务层执行项目资源授权。 */
 @Controller('api/projects/:projectId/categories')
