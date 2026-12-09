@@ -2,15 +2,19 @@
   "name": "uni-localization",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "pnpm@9.15.3",
+  "packageManager": "yarn@3.6.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "pnpm -r --if-present typecheck",
-    "build": "pnpm -r --if-present build",
-    "dev:server": "pnpm --filter @uni-localization/server dev",
-    "dev:web": "pnpm --filter @uni-localization/web dev"
+    "typecheck": "yarn workspace @uni-localization/shared typecheck && yarn workspace @uni-localization/server typecheck && yarn workspace @uni-localization/web typecheck",
+    "build": "yarn workspace @uni-localization/shared build && yarn workspace @uni-localization/server build && yarn workspace @uni-localization/web build",
+    "dev:server": "yarn workspace @uni-localization/server dev",
+    "dev:web": "yarn workspace @uni-localization/web dev"
   },
   "devDependencies": {
     "typescript": "~5.9.3"

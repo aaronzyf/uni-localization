@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { ConfigService } from '../../config/config.service';
 import type { DatabasePort } from './database.port';
@@ -9,9 +10,8 @@ export class PrismaDatabaseService implements DatabasePort {
   private isConnected = false;
 
   public constructor(config: ConfigService) {
-    this.client = new PrismaClient({
-      datasources: { db: { url: config.databaseUrl } },
-    });
+    const adapter = new PrismaPg(config.databaseUrl);
+    this.client = new PrismaClient({ adapter });
   }
 
   public get connected(): boolean {

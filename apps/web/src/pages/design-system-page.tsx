@@ -1,4 +1,3 @@
-import { createStyles } from '@ant-design/cssinjs';
 import { Button, Card, Input, Space, Tag, Typography, theme } from 'antd';
 import type React from 'react';
 import { Enums } from '@uni-localization/shared';
@@ -7,40 +6,41 @@ import { useThemeMode } from '../app/theme/theme-context';
 import { useCallPromise } from '../hooks/use-call-promise';
 import { I18n } from '../i18n';
 
-const useStyles = createStyles(({ token, css }) => ({
-  page: css`
-    min-height: 100vh;
-    padding: ${token.paddingLG}px;
-    background: ${token.colorBgLayout};
-  `,
-  container: css`
-    max-width: 960px;
-    margin: 0 auto;
-  `,
-  section: css`
-    margin-top: ${token.marginXL}px;
-  `,
-  result: css`
-    margin-top: ${token.margin}px;
-    padding: ${token.padding}px;
-    border-radius: ${token.borderRadius}px;
-    background: ${token.colorBgContainer};
-  `,
-}));
-
 export function DesignSystemPage(): React.JSX.Element {
-  const { styles } = useStyles();
   const { token } = theme.useToken();
   const { mode, toggle } = useThemeMode();
   const health = useCallPromise(RestApi.Health.get);
+
+  /** 组件专属样式与实现共置，样式值来自当前主题 token。 */
+  const styles = {
+    page: {
+      minHeight: '100vh',
+      padding: token.paddingLG,
+      background: token.colorBgLayout,
+    },
+    container: {
+      maxWidth: 960,
+      margin: '0 auto',
+    },
+    section: {
+      marginTop: token.marginXL,
+    },
+    result: {
+      marginTop: token.margin,
+      padding: token.padding,
+      borderRadius: token.borderRadius,
+      background: token.colorBgContainer,
+      color: token.colorText,
+    },
+  } satisfies Record<string, React.CSSProperties>;
 
   const handleRequest = (): void => {
     void health.commit();
   };
 
   return (
-    <main className={styles.page}>
-      <div className={styles.container}>
+    <main style={styles.page}>
+      <div style={styles.container}>
         <Typography.Title level={2}>{I18n.t('app.title')}</Typography.Title>
         <Typography.Paragraph type="secondary">{I18n.t('designSystem.description')}</Typography.Paragraph>
 
@@ -55,7 +55,7 @@ export function DesignSystemPage(): React.JSX.Element {
             </Button>
           </Space>
 
-          <div className={styles.section}>
+          <div style={styles.section}>
             <Space direction="vertical" style={{ width: '100%' }}>
               <Input placeholder="Input" />
               <Space wrap>
@@ -67,7 +67,7 @@ export function DesignSystemPage(): React.JSX.Element {
             </Space>
           </div>
 
-          <div className={styles.result} style={{ color: token.colorText }}>
+          <div style={styles.result}>
             <Typography.Text strong>{I18n.t('designSystem.result')}</Typography.Text>
             <Typography.Paragraph code>
               {health.error !== null

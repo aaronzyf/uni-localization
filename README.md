@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-- 包管理：pnpm workspace
+- 包管理：Yarn workspaces
 - 语言：TypeScript（严格模式）
 - 后端：NestJS + Prisma + Zod，分层单体，接口隔离基础设施
 - 前端：Vite + React + Ant Design，纯客户端渲染
@@ -23,18 +23,18 @@ packages/
 ## 本地开发
 
 ```bash
-pnpm install
-pnpm typecheck
-pnpm build
+yarn install
+yarn typecheck
+yarn build
 
 # 启动后端（默认 http://localhost:3000/health）
-pnpm dev:server
+yarn dev:server
 
 # 启动前端（默认 http://localhost:5173）
-pnpm dev:web
+yarn dev:web
 ```
 
-后端环境变量示例见 `apps/server/.env.example`。数据库当前使用 PostgreSQL 的 Prisma provider，仅作为默认起点，可在 `apps/server/prisma/schema.prisma` 中调整。
+后端环境变量示例见 `apps/server/.env.example`。数据库当前使用 PostgreSQL 的 Prisma provider，仅作为默认起点，可在 `apps/server/prisma/schema.prisma` 中调整。Prisma 7 的连接串写在 `apps/server/prisma.config.ts`，并通过 `@prisma/adapter-pg` 驱动适配器注入 `PrismaClient`；CLI 不作为项目依赖安装，需要生成 client 或执行迁移时运行 `yarn workspace @uni-localization/server prisma:generate`（按需拉取 CLI）。
 
 ## 当前状态
 
