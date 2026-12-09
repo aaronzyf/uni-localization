@@ -41,7 +41,7 @@
       "Shared contracts with Zod schemas and grouped exports",
       "Layered NestJS backend with a /health endpoint only",
       "Vite React frontend with theme modes, provider composition and abstraction layers",
-      "Design System example pages pending user confirmation"
+      "Two Design System example pages pending user confirmation: basics and feedback, data display"
     ],
     "notImplemented": [
       "Projects, languages and translation entries",

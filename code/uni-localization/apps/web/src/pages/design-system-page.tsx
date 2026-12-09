@@ -13,11 +13,6 @@ export function DesignSystemPage(): React.JSX.Element {
 
   /** 组件专属样式与实现共置，样式值来自当前主题 token。 */
   const styles = {
-    page: {
-      minHeight: '100vh',
-      padding: token.paddingLG,
-      background: token.colorBgLayout,
-    },
     container: {
       maxWidth: 960,
       margin: '0 auto',
@@ -39,7 +34,7 @@ export function DesignSystemPage(): React.JSX.Element {
   };
 
   return (
-    <main style={styles.page}>
+    <div>
       <div style={styles.container}>
         <Typography.Title level={2}>{I18n.t('app.title')}</Typography.Title>
         <Typography.Paragraph type="secondary">{I18n.t('designSystem.description')}</Typography.Paragraph>
@@ -79,6 +74,6 @@ export function DesignSystemPage(): React.JSX.Element {
           </div>
         </Card>
       </div>
-    </main>
+    </div>
   );
 }

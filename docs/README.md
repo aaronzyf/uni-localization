@@ -55,6 +55,6 @@ yarn dev:web
 
 ## 当前状态
 
-- 已完成：workspace、严格类型配置、共享契约、后端分层骨架、前端 Design System 示例与明暗主题。
+- 已完成：workspace、严格类型配置、共享契约、后端分层骨架、两个前端 Design System 示例页与明暗主题。
 - 待确认：Design System 示例页确认后再设计完整界面；数据库类型、CORS/鉴权等中间件尚未接入。
 - 尚未实现：项目/语言/翻译条目等业务功能。
