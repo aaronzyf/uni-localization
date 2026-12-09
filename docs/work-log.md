@@ -9,3 +9,4 @@
 - Added a diagram of the target flow at a high level and listed business details still needing confirmation.
 - Added the second Design System example page (data display) and a tabbed entry for the two examples.
 - Verified both examples in light and dark themes at 1440 and 1024 widths with real screenshots; no overflow or misalignment found.
+- Added a Vite-generated business component index so adding a component no longer requires editing a handwritten registry.
