@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "uni-localization",
+    "purpose": "Developer-facing multilingual data management platform; currently a framework-only skeleton with no business features.",
+    "repositoryRoot": ".",
+    "codeRoot": "code/uni-localization",
+    "docsRoot": "docs",
+    "assetsRoot": "assets"
+  },
+  "technology": {
+    "packageManager": "yarn@3.6.4",
+    "language": "TypeScript (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)",
+    "backend": "NestJS + Prisma 7 + Zod; layered monolith",
+    "frontend": "Vite + React + Ant Design; pure client-side rendering",
+    "shared": "packages/shared holds shared types, enums and Zod contracts"
+  },
+  "workspacePackages": [
+    "@uni-localization/shared",
+    "@uni-localization/server",
+    "@uni-localization/web"
+  ],
+  "rootScripts": {
+    "typecheck": "Type-check shared, server and web in order",
+    "build": "Build shared, server and web in order",
+    "dev:server": "Start the NestJS backend in watch mode",
+    "dev:web": "Start the Vite dev server"
+  },
+  "conventions": {
+    "externalData": "Validate with a schema first, then map to an explicitly typed internal structure.",
+    "infrastructure": "Network, storage and persistence capabilities sit behind ports; business code does not call concrete libraries directly.",
+    "moduleExports": "Public exports are grouped (for example RestApi and I18n); callers use the grouped entry point.",
+    "components": "UI components and business components live in separate directories; component styles stay next to the component.",
+    "asyncState": "Repeated request state uses a reusable hook such as useCallPromise.",
+    "providers": "Context providers are composed from an ordered array instead of nested JSX.",
+    "documentation": "docs/README.md is the human-readable overview; this file is the structured version for AI consumption."
+  },
+  "currentState": {
+    "completed": [
+      "Yarn workspace and strict TypeScript configuration",
+      "Shared contracts with Zod schemas and grouped exports",
+      "Layered NestJS backend with a /health endpoint only",
+      "Vite React frontend with theme modes, provider composition and abstraction layers",
+      "Design System example pages pending user confirmation"
+    ],
+    "notImplemented": [
+      "Projects, languages and translation entries",
+      "CORS and authentication middleware",
+      "Interface-level multilingual switching for the admin UI"
+    ]
+  },
+  "pendingDecisions": [
+    "Data model and field constraints for projects, languages and translation entries",
+    "Bulk import and export format",
+    "Whether to adopt CORS and authentication middleware",
+    "Whether to keep PostgreSQL as the database provider",
+    "Whether the admin UI itself needs multilingual switching"
+  ]
+}
