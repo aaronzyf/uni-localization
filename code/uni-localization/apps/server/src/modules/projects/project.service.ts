@@ -1,7 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Contracts, Enums, Types } from '@uni-localization/shared';
 import { PrismaDatabaseService } from '../../infrastructure/database/prisma-database.service';
 import type { AuthPrincipal } from '../auth/auth.types';
+import { BusinessError } from '../../http/errors';
 
 const DEFAULT_ENVIRONMENTS = [
   { name: '开发', code: 'dev' },
@@ -61,9 +62,9 @@ export class ProjectService {
   /** 获取单个项目并再次校验当前主体是否属于该项目。 */
   public async getById(principal: AuthPrincipal, id: string): Promise<Contracts.ProjectListItem> {
     const project = await this.database.prisma.project.findUnique({ where: { id }, include: { sourceLanguage: true, members: true } });
-    if (project === null || project.isDeleted) throw new NotFoundException('项目不存在');
+    if (project === null || project.isDeleted) throw new BusinessError('not_found', { resource: 'project' });
     const isMember = project.members.some((member) => member.userId === principal.userId);
-    if (principal.globalRole !== Enums.GlobalRole.Admin && !isMember) throw new ForbiddenException('无权访问该项目');
+    if (principal.globalRole !== Enums.GlobalRole.Admin && !isMember) throw new BusinessError('forbidden', { resource: 'project' });
     return this.toListItem(project);
   }
 
@@ -103,7 +104,7 @@ export class ProjectService {
   /** 修改项目环境名称或 code。 */
   public async updateEnvironment(principal: AuthPrincipal, id: string, input: Contracts.UpdateEnvironmentInput): Promise<Contracts.Environment> {
     const current = await this.database.prisma.environment.findUnique({ where: { id } });
-    if (current === null) throw new NotFoundException('环境不存在');
+    if (current === null) throw new BusinessError('not_found', { resource: 'environment' });
     await this.requireProjectRole(principal, current.projectId, [Enums.ProjectRole.Owner, Enums.ProjectRole.Maintainer]);
     const data = {
       ...(input.name === undefined ? {} : { name: input.name }),
@@ -116,7 +117,7 @@ export class ProjectService {
   /** 删除项目环境。 */
   public async removeEnvironment(principal: AuthPrincipal, id: string): Promise<{ success: true }> {
     const current = await this.database.prisma.environment.findUnique({ where: { id } });
-    if (current === null) throw new NotFoundException('环境不存在');
+    if (current === null) throw new BusinessError('not_found', { resource: 'environment' });
     await this.requireProjectRole(principal, current.projectId, [Enums.ProjectRole.Owner, Enums.ProjectRole.Maintainer]);
     await this.database.prisma.environment.delete({ where: { id } });
     return { success: true };
@@ -124,14 +125,14 @@ export class ProjectService {
 
   /** 要求当前主体具有全局管理员权限。 */
   private requireGlobalAdmin(principal: AuthPrincipal): void {
-    if (principal.globalRole !== Enums.GlobalRole.Admin) throw new ForbiddenException('需要管理员权限');
+    if (principal.globalRole !== Enums.GlobalRole.Admin) throw new BusinessError('forbidden', { resource: 'admin' });
   }
 
   /** 校验主体对指定项目资源的成员权限，默认拒绝。 */
   private async requireProjectRole(principal: AuthPrincipal, projectId: string, roles: readonly Enums.ProjectRole[]): Promise<void> {
     if (principal.globalRole === Enums.GlobalRole.Admin) return;
     const membership = await this.database.prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId: principal.userId } } });
-    if (membership === null || !roles.includes(membership.role as Enums.ProjectRole)) throw new ForbiddenException('无权操作该项目');
+    if (membership === null || !roles.includes(membership.role as Enums.ProjectRole)) throw new BusinessError('forbidden', { resource: 'project' });
   }
 
   /** 将数据库读模型映射为不暴露内部关联和自增字段的公共模型。 */

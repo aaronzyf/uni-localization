@@ -1,11 +1,12 @@
 import { createHmac, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { Contracts } from '@uni-localization/shared';
 import { PrismaDatabaseService } from '../../infrastructure/database/prisma-database.service';
 import { ConfigService } from '../../config/config.service';
 import type { AuthPrincipal } from './auth.types';
+import { BusinessError } from '../../http/errors';
 
 const scrypt = promisify(nodeScrypt);
 const ACCESS_TOKEN_SECONDS = 900;
@@ -39,7 +40,7 @@ export class AuthService {
   public async login(input: Contracts.LoginInput): Promise<Contracts.AuthSession> {
     const user = await this.database.prisma.user.findUnique({ where: { username: input.username } });
     if (user === null || !user.isActive || this.isLocked(user.lockedUntil) || user.passwordHash === null) {
-      throw new UnauthorizedException('用户名或密码错误');
+      throw new BusinessError('unauthorized', {});
     }
     const passwordMatches = await this.verifyPassword(input.password, user.passwordHash);
     if (!passwordMatches) {
@@ -47,7 +48,7 @@ export class AuthService {
         where: { id: user.id },
         data: { failedLogins: { increment: 1 }, lockedUntil: user.failedLogins + 1 >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null },
       });
-      throw new UnauthorizedException('用户名或密码错误');
+      throw new BusinessError('unauthorized', {});
     }
     await this.database.prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
     const now = Math.floor(Date.now() / 1000);
@@ -76,15 +77,15 @@ export class AuthService {
   /** 解析并校验 access token，返回服务端认定的身份上下文。 */
   public async authenticate(authorization: string | undefined): Promise<AuthPrincipal> {
     if (authorization === undefined || !authorization.startsWith('Bearer ')) {
-      throw new UnauthorizedException('未登录');
+      throw new BusinessError('unauthorized', {});
     }
     const payload = this.verify(authorization.slice('Bearer '.length));
     if (payload.kind !== 'access') {
-      throw new UnauthorizedException('令牌类型错误');
+      throw new BusinessError('unauthorized', {});
     }
     const user = await this.database.prisma.user.findUnique({ where: { id: payload.sub } });
     if (user === null || !user.isActive || user.tokenVersion !== payload.version) {
-      throw new UnauthorizedException('登录已失效');
+      throw new BusinessError('unauthorized', {});
     }
     return { userId: user.id, globalRole: user.globalRole as AuthPrincipal['globalRole'], tokenVersion: user.tokenVersion };
   }
@@ -127,20 +128,20 @@ export class AuthService {
   /** 校验令牌签名和过期时间。 */
   private verify(token: string): TokenPayload {
     const parts = token.split('.');
-    if (parts.length !== 3) throw new UnauthorizedException('令牌无效');
+    if (parts.length !== 3) throw new BusinessError('unauthorized', {});
     const [header, encodedPayload, signature] = parts;
-    if (header === undefined || encodedPayload === undefined || signature === undefined) throw new UnauthorizedException('令牌无效');
+    if (header === undefined || encodedPayload === undefined || signature === undefined) throw new BusinessError('unauthorized', {});
     const expected = createHmac('sha256', this.config.jwtSecret).update(`${header}.${encodedPayload}`).digest('base64url');
-    if (expected !== signature) throw new UnauthorizedException('令牌无效');
+    if (expected !== signature) throw new BusinessError('unauthorized', {});
     let decoded: unknown;
     try {
       decoded = JSON.parse(Buffer.from(encodedPayload, 'base64url').toString('utf8')) as unknown;
     } catch (error) {
-      throw new UnauthorizedException('令牌无效', { cause: error });
+      throw new BusinessError('unauthorized', {}, { cause: error });
     }
     const result = tokenPayloadSchema.safeParse(decoded);
-    if (!result.success) throw new UnauthorizedException('令牌无效');
-    if (result.data.exp <= Math.floor(Date.now() / 1000)) throw new UnauthorizedException('令牌已过期');
+    if (!result.success) throw new BusinessError('unauthorized', {});
+    if (result.data.exp <= Math.floor(Date.now() / 1000)) throw new BusinessError('unauthorized', {});
     return result.data;
   }
 

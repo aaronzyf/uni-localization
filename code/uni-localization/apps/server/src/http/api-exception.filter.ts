@@ -1,7 +1,20 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  BadRequestException,
+  Catch,
+  ConflictException,
+  ExceptionFilter,
+  ForbiddenException,
+  HttpException,
+  Logger,
+  NotFoundException,
+  UnprocessableEntityException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { ZodError } from 'zod';
 import { Types } from '@uni-localization/shared';
+import { BusinessError, DefectError } from './errors';
 
 interface JsonResponse {
   status(code: number): JsonResponse;
@@ -11,43 +24,66 @@ interface JsonResponse {
 /** 将边界错误映射为统一响应，避免向客户端泄露堆栈、SQL 或上游错误文本。 */
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(ApiExceptionFilter.name);
+
   /** 生成统一错误信封并保留请求标识。 */
   public catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<JsonResponse>();
     const requestId = randomUUID();
     const mapped = this.map(exception);
-    response.status(mapped.status).json({ data: null, error: mapped.error, requestId });
+    if (mapped.kind === 'business') {
+      this.logger.log(JSON.stringify({ code: mapped.error.code, params: mapped.error.params, requestId }));
+    } else {
+      this.logger.error(
+        JSON.stringify({ code: Types.DefectErrorCode, params: {}, requestId, ...mapped.context }),
+        mapped.stack,
+      );
+    }
+    response.status(mapped.status).json({
+      data: null,
+      error: mapped.kind === 'business' ? mapped.error : { code: Types.DefectErrorCode, params: {} },
+      requestId,
+    });
   }
 
-  /** 将不同错误类型映射到稳定的公共错误码。 */
-  private map(exception: unknown): { status: number; error: Types.ApiError } {
+  /** 在 API 边界按错误类型映射为稳定业务错误或通用缺陷响应。 */
+  private map(exception: unknown): MappedError {
+    if (exception instanceof BusinessError) {
+      return { kind: 'business', status: exception.status, error: { code: exception.code, params: exception.params } };
+    }
     if (exception instanceof ZodError) {
-      return { status: HttpStatus.BAD_REQUEST, error: { code: Types.ApiErrorCode.ValidationFailed, message: '请求参数校验失败' } };
+      return {
+        kind: 'business',
+        status: Types.ErrorCatalog.validation_failed.status,
+        error: { code: 'validation_failed', params: { issues: exception.issues.map((issue) => issue.path.join('.')) } },
+      };
     }
     if (exception instanceof HttpException) {
-      const status = exception.getStatus();
-      const code = status === HttpStatus.UNAUTHORIZED
-        ? Types.ApiErrorCode.Unauthorized
-        : status === HttpStatus.FORBIDDEN
-          ? Types.ApiErrorCode.Forbidden
-          : status === HttpStatus.NOT_FOUND
-            ? Types.ApiErrorCode.NotFound
-            : status === HttpStatus.CONFLICT
-              ? Types.ApiErrorCode.Conflict
-              : Types.ApiErrorCode.Internal;
-      return { status, error: { code, message: status >= 500 ? '服务暂时不可用' : this.safeHttpMessage(exception) } };
+      return this.mapFrameworkException(exception);
     }
-    return { status: HttpStatus.INTERNAL_SERVER_ERROR, error: { code: Types.ApiErrorCode.Internal, message: '服务暂时不可用' } };
+    const defect = exception instanceof DefectError ? exception : new DefectError('Unhandled exception', {}, { cause: exception });
+    return { kind: 'defect', status: 500, context: defect.context, stack: defect.stack };
   }
 
-  /** 只返回框架提供的安全消息，不回传未知异常文本。 */
-  private safeHttpMessage(exception: HttpException): string {
-    const payload = exception.getResponse();
-    if (typeof payload === 'string') return payload;
-    if (typeof payload === 'object' && payload !== null && 'message' in payload) {
-      const message = payload.message;
-      return typeof message === 'string' ? message : '请求失败';
+  /** 将框架边界异常按具体异常类适配为业务错误，不读取其文案。 */
+  private mapFrameworkException(exception: HttpException): MappedError {
+    if (exception instanceof UnauthorizedException) return this.business('unauthorized', {});
+    if (exception instanceof ForbiddenException) return this.business('forbidden', { resource: 'request' });
+    if (exception instanceof NotFoundException) return this.business('not_found', { resource: 'route' });
+    if (exception instanceof ConflictException) return this.business('conflict', { resource: 'request' });
+    if (exception instanceof BadRequestException || exception instanceof UnprocessableEntityException) {
+      return this.business('validation_failed', { issues: [] });
     }
-    return '请求失败';
+    const defect = new DefectError('Unhandled framework exception', { status: exception.getStatus() }, { cause: exception });
+    return { kind: 'defect', status: 500, context: defect.context, stack: defect.stack };
+  }
+
+  /** 构造带目录状态和参数类型的业务错误映射。 */
+  private business<TCode extends Types.BusinessErrorCode>(code: TCode, params: Types.BusinessErrorParameters[TCode]): MappedError {
+    return { kind: 'business', status: Types.ErrorCatalog[code].status, error: { code, params } };
   }
 }
+
+type MappedError =
+  | { kind: 'business'; status: number; error: Types.ApiError }
+  | { kind: 'defect'; status: 500; context: Readonly<Record<string, string | number | boolean>>; stack: string | undefined };

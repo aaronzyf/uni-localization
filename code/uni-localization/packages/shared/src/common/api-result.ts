@@ -1,10 +1,34 @@
 import { z } from 'zod';
 
-/** 接口错误结构。可选字段保持只读，避免外部数据被意外修改。 */
+/** API 错误目录；只描述协议元数据，不包含用户文案或翻译。 */
+export const ErrorCatalog = {
+  validation_failed: { status: 400, parameterNames: ['issues'] as const },
+  unauthorized: { status: 401, parameterNames: [] as const },
+  forbidden: { status: 403, parameterNames: ['resource'] as const },
+  not_found: { status: 404, parameterNames: ['resource'] as const },
+  conflict: { status: 409, parameterNames: ['resource'] as const },
+} as const;
+
+export type BusinessErrorCode = keyof typeof ErrorCatalog;
+
+/** 每个业务错误码对应的参数结构；参数用于客户端从语言包解析文案。 */
+export type BusinessErrorParameters = {
+  validation_failed: { issues: readonly string[] };
+  unauthorized: Record<string, never>;
+  forbidden: { resource: string };
+  not_found: { resource: string };
+  conflict: { resource: string };
+};
+
+export type ErrorParameters = BusinessErrorParameters[BusinessErrorCode] | Readonly<Record<string, string | number | boolean | readonly string[]>>;
+
+/** 缺陷错误使用此协议码，但不登记在业务错误目录，也不由客户端翻译。 */
+export const DefectErrorCode = 'internal_error' as const;
+
+/** 接口错误结构；服务端只发送稳定码和类型化参数，不发送渲染后的文案。 */
 export interface ApiError {
   code: string;
-  message: string;
-  details?: Readonly<Record<string, string>>;
+  params: ErrorParameters;
 }
 
 /** 前后端统一的响应信封。 */
@@ -13,17 +37,6 @@ export interface ApiEnvelope<TData> {
   error: ApiError | null;
   requestId: string;
 }
-
-/** API 错误码的单一来源，响应层和前端提示都从此集合派生。 */
-export const ApiErrorCode = {
-  ValidationFailed: 'validation_failed',
-  Unauthorized: 'unauthorized',
-  Forbidden: 'forbidden',
-  NotFound: 'not_found',
-  Conflict: 'conflict',
-  Internal: 'internal_error',
-} as const;
-export type ApiErrorCode = (typeof ApiErrorCode)[keyof typeof ApiErrorCode];
 
 /** 从信封类型推导数据类型，不重复声明字段类型。 */
 export type ApiEnvelopeData<TEnvelope extends ApiEnvelope<unknown>> = TEnvelope['data'];

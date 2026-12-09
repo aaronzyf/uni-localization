@@ -34,6 +34,7 @@
   "conventions": {
     "externalData": "Validate with a schema first, then map to an explicitly typed internal structure.",
     "infrastructure": "Network, storage and persistence capabilities sit behind ports; business code does not call concrete libraries directly.",
+    "errors": "The server owns a stable error-code catalog with typed parameters. Business errors return 4xx and are logged by code; defects return generic 500 responses with request IDs and retain stack traces only in server logs. Clients resolve user text from their own language packs and never branch on messages.",
     "moduleExports": "Public exports are grouped (for example RestApi and I18n); callers use the grouped entry point.",
     "components": "UI components and business components live in separate directories; component styles stay next to the component.",
     "asyncState": "Repeated request state uses a reusable hook such as useCallPromise.",
@@ -48,7 +49,8 @@
       "Vite React frontend with theme modes, provider composition and abstraction layers",
       "Two Design System example pages exist as framework residue; further Design System work is intentionally skipped per user instruction",
       "Implementation checklist created from PRD v0.3; M0 and core M2 foundation items verified",
-      "Core Prisma schema, UUID identifiers, auth token flow and member-scoped project APIs implemented"
+      "Core Prisma schema, UUID identifiers, auth token flow and member-scoped project APIs implemented",
+      "Stable error-code catalog, business-error/defect split, and request-scoped 500 responses implemented"
     ],
     "notImplemented": [
       "Language dictionary seed data, project member management and translation entries",

@@ -21,6 +21,8 @@ yarn dev:web
 
 `yarn verify` 是本地和 CI 共用的验证入口，当前包含严格类型检查和生产构建。脚本用途见 [`code/uni-localization/SCRIPTS.md`](code/uni-localization/SCRIPTS.md)。
 
+后端 API 错误只返回稳定错误码和类型化参数；客户端根据错误码从自己的语言包解析文案。预期业务错误返回 4xx，程序缺陷返回通用 500 响应和 request ID，内部原因只写结构化服务端日志。
+
 ## 需求和进度
 
 - [产品需求文档](docs/uni-localization-新产品开发需求文档.md)

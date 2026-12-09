@@ -1,7 +1,8 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Contracts, Enums, Types } from '@uni-localization/shared';
 import { PrismaDatabaseService } from '../../infrastructure/database/prisma-database.service';
 import type { AuthPrincipal } from '../auth/auth.types';
+import { BusinessError } from '../../http/errors';
 
 /** 翻译服务负责 Key、译文版本和当前生效指针的事务操作。 */
 @Injectable()
@@ -11,13 +12,13 @@ export class TranslationService {
   /** 创建翻译 Key，并确保分类属于当前主体可编辑的项目。 */
   public async createKey(principal: AuthPrincipal, input: Contracts.CreateTranslationKeyInput): Promise<Contracts.TranslationKey> {
     const category = await this.database.prisma.category.findUnique({ where: { id: input.categoryId } });
-    if (category === null) throw new NotFoundException('分类不存在');
+    if (category === null) throw new BusinessError('not_found', { resource: 'category' });
     await this.requireRole(principal, category.projectId, [Enums.ProjectRole.Owner, Enums.ProjectRole.Maintainer, Enums.ProjectRole.Developer]);
     try {
       const key = await this.database.prisma.translationKey.create({ data: input });
       return this.toKey(key);
     } catch (error) {
-      if (this.isUniqueConstraintError(error)) throw new ConflictException('翻译 Key 已存在');
+      if (this.isUniqueConstraintError(error)) throw new BusinessError('conflict', { resource: 'translation-key' });
       throw error;
     }
   }
@@ -25,7 +26,7 @@ export class TranslationService {
   /** 分页读取分类下的翻译 Key。 */
   public async listKeys(principal: AuthPrincipal, categoryId: string, query: Types.PageQueryInput & { search?: string }): Promise<Types.PageData<Contracts.TranslationKey>> {
     const category = await this.database.prisma.category.findUnique({ where: { id: categoryId } });
-    if (category === null) throw new NotFoundException('分类不存在');
+    if (category === null) throw new BusinessError('not_found', { resource: 'category' });
     await this.requireRole(principal, category.projectId, [Enums.ProjectRole.Owner, Enums.ProjectRole.Maintainer, Enums.ProjectRole.Developer, Enums.ProjectRole.Translator, Enums.ProjectRole.Reviewer, Enums.ProjectRole.Guest]);
     const where = { categoryId, ...(query.search === undefined || query.search.length === 0 ? {} : { key: { contains: query.search, mode: 'insensitive' as const } }) };
     const [rows, total] = await Promise.all([
@@ -38,11 +39,11 @@ export class TranslationService {
   /** 保存新译文版本；版本号和当前指针变更在同一事务内完成。 */
   public async saveTranslation(principal: AuthPrincipal, input: Contracts.SaveTranslationInput): Promise<Contracts.TranslationVersion> {
     const key = await this.database.prisma.translationKey.findUnique({ where: { id: input.translationKeyId }, include: { category: { include: { project: true } } } });
-    if (key === null) throw new NotFoundException('翻译 Key 不存在');
+    if (key === null) throw new BusinessError('not_found', { resource: 'translation-key' });
     await this.requireRole(principal, key.category.projectId, [Enums.ProjectRole.Owner, Enums.ProjectRole.Maintainer, Enums.ProjectRole.Developer, Enums.ProjectRole.Translator]);
     const targetLanguage = await this.database.prisma.projectLanguage.findUnique({ where: { projectId_languageId: { projectId: key.category.projectId, languageId: input.languageId } } });
-    if (targetLanguage === null) throw new ConflictException('目标语言未在项目中启用');
-    if (key.icuEnabled && !this.hasMatchingPlaceholders(key.sourceContent, input.content)) throw new ConflictException('译文占位符与源文案不一致');
+    if (targetLanguage === null) throw new BusinessError('conflict', { resource: 'project-language' });
+    if (key.icuEnabled && !this.hasMatchingPlaceholders(key.sourceContent, input.content)) throw new BusinessError('conflict', { resource: 'translation-placeholders' });
     const version = await this.database.prisma.$transaction(async (transaction) => {
       const last = await transaction.translationVersion.findFirst({ where: { translationKeyId: input.translationKeyId, languageId: input.languageId }, orderBy: { version: 'desc' }, select: { version: true } });
       const nextVersion = (last?.version ?? 0) + 1;
@@ -58,7 +59,7 @@ export class TranslationService {
   private async requireRole(principal: AuthPrincipal, projectId: string, roles: readonly Enums.ProjectRole[]): Promise<void> {
     if (principal.globalRole === Enums.GlobalRole.Admin) return;
     const membership = await this.database.prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId: principal.userId } } });
-    if (membership === null || !roles.includes(membership.role as Enums.ProjectRole)) throw new ForbiddenException('无权操作该项目');
+    if (membership === null || !roles.includes(membership.role as Enums.ProjectRole)) throw new BusinessError('forbidden', { resource: 'project' });
   }
 
   /** 以参数名集合比较基础 ICU 占位符。 */

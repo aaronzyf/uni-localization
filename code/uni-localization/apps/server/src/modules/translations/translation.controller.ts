@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nest
 import { Contracts, Types } from '@uni-localization/shared';
 import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
 import { TranslationService } from './translation.service';
+import { assertInvariant } from '../../http/errors';
 
 /** 翻译 Key 和译文版本接口。 */
 @Controller('api')
@@ -31,7 +32,7 @@ export class TranslationController {
 
   /** 获取认证主体。 */
   private requirePrincipal(request: AuthenticatedRequest) {
-    if (request.principal === undefined) throw new Error('认证 guard 未设置主体');
+    assertInvariant(request.principal !== undefined, 'Authenticated request is missing its principal');
     return request.principal;
   }
 }

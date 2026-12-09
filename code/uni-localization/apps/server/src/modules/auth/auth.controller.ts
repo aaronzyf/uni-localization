@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { Contracts } from '@uni-localization/shared';
 import { AuthGuard, type AuthenticatedRequest } from './auth.guard';
 import { AuthService } from './auth.service';
+import { assertInvariant } from '../../http/errors';
 
 /** 提供本地登录、当前主体查询和退出登录接口。 */
 @Controller('api/auth')
@@ -25,7 +26,7 @@ export class AuthController {
   @Post('logout')
   @UseGuards(AuthGuard)
   public async logout(@Req() request: AuthenticatedRequest): Promise<{ success: true }> {
-    if (request.principal === undefined) throw new Error('认证 guard 未设置主体');
+    assertInvariant(request.principal !== undefined, 'Authenticated request is missing its principal');
     await this.authService.logout(request.principal);
     return { success: true };
   }

@@ -21,3 +21,6 @@
 - Extended M2 project management with owner/maintainer protected project edits and soft deletion, plus resource-authorized environment CRUD.
 - Added project category CRUD with server-side role checks, pagination, shared machine-name validation, unique-conflict mapping, and non-empty deletion protection.
 - Added language dictionary APIs, project language enable/disable with source-language protection, and independent per-language progress aggregation.
+- Synchronized the latest local `typescript-fullstack-skills` revision `73f77af`; the main and backend skills now require stable error codes, typed parameters, a single error catalog, client-side text resolution, and separate business-error/defect roots.
+- Added the shared error catalog and server `BusinessError`, `DefectError`, and `assertInvariant` primitives. The API filter now logs codes and parameters, returns 4xx business errors without server-rendered text, and returns generic 500 defect responses with request IDs. Migrated implemented auth, project, category, language, and translation errors to the new protocol.
+- Fixed the initial Prisma migration to include `TranslationKey.sourceContent`, regenerated Prisma Client with Node 26, and verified `yarn verify` before committing the foundation milestone.

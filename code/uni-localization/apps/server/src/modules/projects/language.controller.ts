@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Req, UseGuards } from '@nestjs/com
 import { Contracts } from '@uni-localization/shared';
 import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
 import { LanguageService } from './language.service';
+import { assertInvariant } from '../../http/errors';
 
 /** 语言字典与项目语言接口。 */
 @Controller('api')
@@ -30,7 +31,7 @@ export class LanguageController {
 
   /** 获取认证主体。 */
   private requirePrincipal(request: AuthenticatedRequest) {
-    if (request.principal === undefined) throw new Error('认证 guard 未设置主体');
+    assertInvariant(request.principal !== undefined, 'Authenticated request is missing its principal');
     return request.principal;
   }
 }

@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuard
 import { Contracts, Types } from '@uni-localization/shared';
 import { AuthGuard, type AuthenticatedRequest } from '../auth/auth.guard';
 import { CategoryService } from './category.service';
+import { assertInvariant } from '../../http/errors';
 
 /** 分类接口；所有操作均在服务层执行项目资源授权。 */
 @Controller('api/projects/:projectId/categories')
@@ -37,7 +38,7 @@ export class CategoryController {
 
   /** 获取认证主体。 */
   private requirePrincipal(request: AuthenticatedRequest) {
-    if (request.principal === undefined) throw new Error('认证 guard 未设置主体');
+    assertInvariant(request.principal !== undefined, 'Authenticated request is missing its principal');
     return request.principal;
   }
 }
