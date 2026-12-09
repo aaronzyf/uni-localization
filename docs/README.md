@@ -4,7 +4,8 @@
 
 ## 文档索引
 
-- 需求与待确认事项：[requirements.md](requirements.md)
+- 新产品开发需求文档（PRD v0.3）：[uni-localization-新产品开发需求文档.md](uni-localization-新产品开发需求文档.md)
+- 工程框架需求与待确认事项：[requirements.md](requirements.md)
 - 脚本用途说明：[SCRIPTS.md](../code/uni-localization/SCRIPTS.md)
 - 面向 AI 的结构化上下文：[project-context.json](ai/project-context.json)
 - 工作日志：[work-log.md](work-log.md)

@@ -10,3 +10,4 @@
 - Added the second Design System example page (data display) and a tabbed entry for the two examples.
 - Verified both examples in light and dark themes at 1440 and 1024 widths with real screenshots; no overflow or misalignment found.
 - Added a Vite-generated business component index so adding a component no longer requires editing a handwritten registry.
+- Moved the authored product requirements document (v0.3 PRD) from the session workspace into the project docs directory and linked it from the documentation index.

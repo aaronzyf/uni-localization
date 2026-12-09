@@ -8,6 +8,10 @@
     "docsRoot": "docs",
     "assetsRoot": "assets"
   },
+  "requirements": {
+    "product": "docs/uni-localization-新产品开发需求文档.md",
+    "framework": "docs/requirements.md"
+  },
   "technology": {
     "packageManager": "yarn@3.6.4",
     "language": "TypeScript (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)",
